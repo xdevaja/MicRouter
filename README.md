@@ -1,8 +1,14 @@
-# MicRouter
+<p align="center">
+  <img src="docs/images/MicRouter.png" width="128" height="128" alt="MicRouter app icon">
+</p>
 
-MicRouter is a macOS menu bar app that routes one physical microphone to virtual inputs. Inactive routes receive silence.
+<h1 align="center">MicRouter</h1>
 
-**[Download MicRouter 1.6.0 for Apple silicon](https://github.com/xdevaja/MicRouter/releases/download/v1.6.0/MicRouter-1.6.0-arm64.zip)** · macOS 15 or later
+<p align="center">Use keyboard shortcuts to route one microphone to different apps on your Mac.</p>
+
+<p align="center">
+  <strong><a href="https://github.com/xdevaja/MicRouter/releases/download/v1.6.0/MicRouter-1.6.0-arm64.zip">Download MicRouter 1.6.0 for Apple silicon</a></strong> · macOS 15 or later
+</p>
 
 ## Install and open
 
