@@ -64,13 +64,49 @@ struct GroupsPresentationTests {
         )
         expectEqual(GroupsPresentation.addGroupTitle, "Add Group", "Add Group title")
         expectEqual(GroupsPresentation.restoreDefaultsTitle, "Restore Default Groups", "Restore title")
-        expect(
-            GroupsPresentation.checklistExplanation.contains("never changes where audio goes"),
-            "app checklist stays informational"
+        expectEqual(GroupsPresentation.liveConsumersTitle, "Using this mic now", "live consumers title")
+        expectEqual(
+            GroupsPresentation.liveConsumersCountText(0),
+            "No apps using it right now",
+            "live consumers zero count"
+        )
+        expectEqual(
+            GroupsPresentation.liveConsumersCountText(1),
+            "1 app using it now",
+            "live consumers singular count"
+        )
+        expectEqual(
+            GroupsPresentation.liveConsumersCountText(3),
+            "3 apps using it now",
+            "live consumers plural count"
+        )
+        expectEqual(
+            GroupsPresentation.liveConsumersEmptyMessage(micName: "MicRouter 2"),
+            "Choose MicRouter 2 in an app’s microphone settings. It will appear here automatically while it uses this mic.",
+            "live consumers empty state with mic name"
+        )
+        expectEqual(
+            GroupsPresentation.liveConsumersEmptyMessage(micName: nil),
+            "Select an available virtual mic for this group first. Apps using it will appear here automatically.",
+            "live consumers empty state without mic name"
+        )
+        expectEqual(
+            GroupsPresentation.microphoneSubtitle(label: "MicRouter 2", liveAppNames: []),
+            "MicRouter 2",
+            "microphone subtitle without live apps"
+        )
+        expectEqual(
+            GroupsPresentation.microphoneSubtitle(label: "MicRouter 2", liveAppNames: ["Discord", "  ", "OBS"]),
+            "MicRouter 2 · Discord, OBS",
+            "microphone subtitle appends live app names"
         )
         expect(
-            GroupsPresentation.checklistExplanation.contains("restricts"),
-            "app checklist explains it does not restrict listeners"
+            GroupsPresentation.liveConsumersExplanation.contains("never changes where audio goes"),
+            "live consumers explanation stays informational"
+        )
+        expect(
+            GroupsPresentation.liveConsumersExplanation.contains("restricts"),
+            "live consumers explanation states it does not restrict listeners"
         )
     }
 

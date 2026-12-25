@@ -21,7 +21,6 @@ final class RouterUIState: ObservableObject {
 final class GroupEditorState: Identifiable, ObservableObject {
     let id: UUID
     @Published var showShortcutHelp = false
-    @Published var appPicker: AppPickerDraft?
     @Published var confirmRemoval = false
 
     init(id: UUID) { self.id = id }
@@ -223,10 +222,26 @@ struct GroupCard: View {
         ))
     }
 
+    private var liveConsumers: [ResolvedConsumer] {
+        guard let uid = group.virtualDeviceUID else { return [] }
+        return model.liveConsumers(for: uid)
+    }
+
+    private var artworkBundleIDs: [String] {
+        liveConsumers.map(\.bundleID) + group.apps.map(\.bundleID)
+    }
+
+    private var microphoneSubtitle: String {
+        GroupsPresentation.microphoneSubtitle(
+            label: microphone.label,
+            liveAppNames: liveConsumers.map(\.displayName)
+        )
+    }
+
     private var icon: GroupsPresentation.IconPresentation {
         GroupsPresentation.icon(
             customIcon: group.icon,
-            appBundleIDs: group.apps.map(\.bundleID),
+            appBundleIDs: artworkBundleIDs,
             availableArtworkBundleIDs: artworkStore.availableBundleIDs
         )
     }
@@ -248,7 +263,7 @@ struct GroupCard: View {
                             Text(group.displayName)
                                 .font(.headline)
                                 .lineLimit(2)
-                            Text(microphone.label)
+                            Text(microphoneSubtitle)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
@@ -264,7 +279,7 @@ struct GroupCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Edit \(group.displayName)")
-                .accessibilityValue("Virtual microphone: \(microphone.label). \(badge.accessibilityLabel). \(status.title). \(status.detail)")
+                .accessibilityValue("Virtual microphone: \(microphoneSubtitle). \(badge.accessibilityLabel). \(status.title). \(status.detail)")
                 .accessibilityHint(SettingsAccessibility.groupEditorHint(isOpen: false))
                 .help("Edit \(group.displayName) • \(badge.accessibilityLabel)")
 
@@ -298,8 +313,8 @@ struct GroupCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .task(id: group.apps.map(\.bundleID)) {
-            artworkStore.request(group.apps.map(\.bundleID))
+        .task(id: artworkBundleIDs) {
+            artworkStore.request(artworkBundleIDs)
         }
         .focusSection()
     }
@@ -368,6 +383,7 @@ struct GroupEditor: View {
 
 private struct GroupEditorFields: View {
     @ObservedObject var model: AppModel
+    @ObservedObject private var artworkStore = GroupArtworkStore.shared
     let group: RoutingGroup
     @Environment(\.colorScheme) private var colorSchemeName
     @Environment(\.dismiss) private var dismiss
@@ -418,6 +434,16 @@ private struct GroupEditorFields: View {
         return missingUIDs.contains(uid)
     }
 
+    private var availableMicName: String? {
+        guard !microphone.isUnassigned, !microphone.isUnavailable else { return nil }
+        return microphone.label
+    }
+
+    private var liveConsumers: [ResolvedConsumer] {
+        guard let uid = group.virtualDeviceUID else { return [] }
+        return model.liveConsumers(for: uid)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Edit Group")
@@ -444,8 +470,11 @@ private struct GroupEditorFields: View {
         .onExitCommand {
             if isRecording { model.cancelRecordingShortcut() } else { dismiss() }
         }
-        .sheet(item: $editor.appPicker) { draft in
-            GroupAppPicker(draft: draft) { model.setApps($0, for: draft.group.id) }
+        .onAppear {
+            model.refreshLiveConsumers()
+        }
+        .task(id: liveConsumers.map(\.bundleID)) {
+            artworkStore.request(liveConsumers.map(\.bundleID))
         }
         .alert("Remove \(group.displayName)?", isPresented: $editor.confirmRemoval) {
             Button("Cancel", role: .cancel) {}
@@ -643,32 +672,121 @@ private struct GroupEditorFields: View {
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("App checklist").font(.callout.weight(.medium))
-                        Text(group.apps.isEmpty ? "Optional setup reminders" : group.apps.map(\.name).joined(separator: ", "))
-                            .font(.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer()
-                    Button(group.apps.isEmpty ? "Choose Apps…" : "Edit Apps…") {
-                        editor.appPicker = AppPickerDraft(group: group,
-                            input: microphone.isUnassigned || microphone.isUnavailable ? nil : microphone.label)
-                    }
-                    .controlSize(.small)
-                    .disabled(model.recordingGroupID != nil)
-                    .accessibilityHint(SettingsAccessibility.appPickerHint(hasSelection: !group.apps.isEmpty))
-                }
-                Text(GroupsPresentation.checklistExplanation)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            liveConsumersCard
 
             Text(microphone.detail)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // Modeled on QuietHold's AppsListCard (Sources/QuietHoldApp/SettingsView.swift).
+    private var liveConsumersCard: some View {
+        let consumers = liveConsumers
+        return VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: "mic.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(RouterPalette.accent)
+                        .frame(width: 24, height: 24)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(RouterPalette.accent.opacity(0.14))
+                        )
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(GroupsPresentation.liveConsumersTitle)
+                            .font(.callout.weight(.semibold))
+                            .lineLimit(1)
+                        Text(GroupsPresentation.liveConsumersCountText(consumers.count))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    if let micName = availableMicName {
+                        Button("Copy Mic Name") {
+                            let pasteboard = NSPasteboard.general
+                            pasteboard.clearContents()
+                            pasteboard.setString(micName, forType: .string)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .accessibilityHint(SettingsAccessibility.copyMicNameHint(micName: micName))
+                    }
+                    Button {
+                        model.refreshLiveConsumers()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(isRecording)
+                    .help("Refresh apps using this mic")
+                    .accessibilityLabel("Refresh apps using this mic")
+                    .accessibilityHint(SettingsAccessibility.liveConsumersRefreshHint())
+                }
+
+                Divider()
+
+                if consumers.isEmpty {
+                    Text(GroupsPresentation.liveConsumersEmptyMessage(micName: availableMicName))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                } else {
+                    VStack(spacing: 6) {
+                        ForEach(consumers) { consumer in
+                            HStack(alignment: .center, spacing: 8) {
+                                if let image = artworkStore.images[consumer.bundleID] {
+                                    Image(nsImage: image)
+                                        .resizable()
+                                        .interpolation(.high)
+                                        .aspectRatio(contentMode: .fit)
+                                        .frame(width: 24, height: 24)
+                                        .accessibilityHidden(true)
+                                } else {
+                                    Image(systemName: "app.dashed")
+                                        .font(.system(size: 16))
+                                        .foregroundStyle(.secondary)
+                                        .frame(width: 24, height: 24)
+                                        .accessibilityHidden(true)
+                                }
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(consumer.displayName)
+                                        .font(.callout.weight(.medium))
+                                        .lineLimit(1)
+                                    Text(consumer.bundleID)
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 4)
+                            }
+                            .help(consumer.bundleID)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("\(consumer.displayName) (\(consumer.bundleID))")
+                        }
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(RouterPalette.subtleBackground)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(RouterPalette.hairline)
+            )
+
+            Text(GroupsPresentation.liveConsumersExplanation)
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

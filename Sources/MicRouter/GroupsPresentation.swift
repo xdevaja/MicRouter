@@ -12,7 +12,31 @@ enum GroupsPresentation {
     static let restoreDefaultsTitle = "Restore Default Groups"
     static let restoreDefaultsHelp = "Restore Roblox and Discord with their default MicRouter inputs and Option keys"
 
-    static let checklistExplanation = "Optional reminders only. Checking an app never changes where audio goes or restricts other apps using the same virtual mic."
+    static let liveConsumersTitle = "Using this mic now"
+    static let liveConsumersExplanation = "Best-effort read-only detection. Shows apps currently using this virtual mic; never changes where audio goes or restricts other apps using the same mic."
+
+    static func liveConsumersCountText(_ count: Int) -> String {
+        switch count {
+        case 0: return "No apps using it right now"
+        case 1: return "1 app using it now"
+        default: return "\(count) apps using it now"
+        }
+    }
+
+    static func liveConsumersEmptyMessage(micName: String?) -> String {
+        if let micName, !micName.isEmpty {
+            return "Choose \(micName) in an app’s microphone settings. It will appear here automatically while it uses this mic."
+        }
+        return "Select an available virtual mic for this group first. Apps using it will appear here automatically."
+    }
+
+    static func microphoneSubtitle(label: String, liveAppNames: [String]) -> String {
+        let names = liveAppNames
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !names.isEmpty else { return label }
+        return "\(label) · \(names.joined(separator: ", "))"
+    }
 
     static let fallbackIcon = "🎙️"
 

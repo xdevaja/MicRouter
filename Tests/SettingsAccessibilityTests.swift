@@ -448,7 +448,7 @@ struct SettingsAccessibilityTests {
         )
         expectEqual(
             SettingsAccessibility.groupEditorHint(isOpen: false),
-            "Open the group editor to adjust the shortcut, microphone and app checklist.",
+            "Open the group editor to adjust the shortcut, microphone and live app list.",
             "expand hint when collapsed"
         )
 
@@ -495,14 +495,14 @@ struct SettingsAccessibilityTests {
             "add group hint at the limit"
         )
         expectEqual(
-            SettingsAccessibility.appPickerHint(hasSelection: false),
-            "Choose the apps to list as reminders for this group. This checklist never restricts which apps can use the virtual microphone; any app using it can hear the group.",
-            "app picker hint when empty"
+            SettingsAccessibility.liveConsumersRefreshHint(),
+            "Rescans which apps are currently using this virtual microphone. Detection is read-only and never restricts other apps.",
+            "live consumers refresh hint"
         )
         expectEqual(
-            SettingsAccessibility.appPickerHint(hasSelection: true),
-            "Update the app reminders for this group. This checklist never restricts which apps can use the virtual microphone; any app using it can hear the group.",
-            "app picker hint when populated"
+            SettingsAccessibility.copyMicNameHint(micName: "MicRouter 2"),
+            "Copies MicRouter 2 to the clipboard so you can choose it in an app’s microphone settings.",
+            "copy mic name hint"
         )
         expectEqual(
             SettingsAccessibility.removeGroupHint(),
@@ -629,14 +629,12 @@ struct SettingsAccessibilityTests {
     // MARK: - Action hint accuracy
 
     private static func testActionHintAccuracy() {
-        let emptyApp = SettingsAccessibility.appPickerHint(hasSelection: false)
-        let populatedApp = SettingsAccessibility.appPickerHint(hasSelection: true)
-        for (hint, label) in [(emptyApp, "empty"), (populatedApp, "populated")] {
-            expectContains(hint, "never restricts", "app picker \(label) explicitly states non-restriction")
-            expectContains(hint, "reminders", "app picker \(label) frames the list as reminders")
-            expectFalse(hint.contains("can select"), "app picker \(label) must not imply the checklist selects apps")
-            expectFalse(hint.contains("can access"), "app picker \(label) must not imply access control")
-        }
+        let refreshHint = SettingsAccessibility.liveConsumersRefreshHint()
+        expectContains(refreshHint, "read-only", "live consumers refresh hint states read-only")
+        expectContains(refreshHint, "never restricts", "live consumers refresh hint states non-restriction")
+        let copyHint = SettingsAccessibility.copyMicNameHint(micName: "MicRouter 2")
+        expectContains(copyHint, "MicRouter 2", "copy mic name hint includes mic name")
+        expectContains(copyHint, "clipboard", "copy mic name hint describes clipboard action")
 
         let enabled = SettingsAccessibility.enableGroupHint(isEnabled: true)
         let disabled = SettingsAccessibility.enableGroupHint(isEnabled: false)
@@ -691,7 +689,7 @@ struct SettingsAccessibilityTests {
         expect(expanded.contains("groups.0.shortcut"), "expanded shortcut control is focusable")
         expect(expanded.contains("groups.0.clearShortcut"), "clear shortcut is focusable when assigned")
         expect(expanded.contains("groups.0.virtualMicrophone"), "expanded virtual mic is focusable")
-        expect(expanded.contains("groups.0.apps"), "expanded app checklist is focusable")
+        expect(expanded.contains("groups.0.refreshConsumers"), "expanded live consumers refresh is focusable")
         let shortcutIndex = expanded.firstIndex(of: "groups.0.shortcut")!
         let clearIndex = expanded.firstIndex(of: "groups.0.clearShortcut")!
         let examplesIndex = expanded.firstIndex(of: "groups.0.examples")!

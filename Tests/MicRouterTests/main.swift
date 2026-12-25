@@ -6,8 +6,13 @@ func makeCoreTests() -> [TestCase] {
     let ring = RingAndDriftTests()
     let native = NativeDeviceTests()
     let prefs = PreferencesAndDeviceTests()
+    let liveConsumers = LiveMicConsumersTests()
 
     return [
+        TestCase(name: "LiveMicConsumersTests.filteringAndDeduplication", run: liveConsumers.filteringAndDeduplication),
+        TestCase(name: "LiveMicConsumersTests.helperFoldingAndRepresentativeSelection", run: liveConsumers.helperFoldingAndRepresentativeSelection),
+        TestCase(name: "LiveMicConsumersTests.representativeNameFallback", run: liveConsumers.representativeNameFallback),
+        TestCase(name: "LiveMicConsumersTests.sortingAndMultiDeviceGrouping", run: liveConsumers.sortingAndMultiDeviceGrouping),
         TestCase(name: "GroupApplicationTests.discovery", run: GroupApplicationTests().discovery),
         TestCase(name: "GroupApplicationTests.installedBundles", run: GroupApplicationTests().installedBundles),
         TestCase(name: "GroupApplicationTests.persistence", run: GroupApplicationTests().persistence),

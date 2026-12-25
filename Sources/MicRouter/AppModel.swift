@@ -66,6 +66,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var bundledDriverVersion: String?
     @Published private(set) var nativeDriverMessage: String?
     @Published private(set) var changingNativeDriver = false
+    @Published private(set) var liveConsumersByUID: [String: [ResolvedConsumer]] = [:]
 
     // MARK: - Private
 
@@ -90,6 +91,7 @@ final class AppModel: ObservableObject {
     private var retryAttempt = 0
     private var lastDeviceScan: TimeInterval = 0
     private var isSettingsWindowVisible = false
+    private var liveConsumerRefreshGeneration: UInt64 = 0
     private var workspaceObservers: [NSObjectProtocol] = []
     private var distributedObservers: [NSObjectProtocol] = []
 
@@ -227,6 +229,7 @@ final class AppModel: ObservableObject {
         isSettingsWindowVisible = visible
         if visible {
             refreshNativeDriver()
+            refreshLiveConsumers()
             startUITimer()
             refreshStatus()
         } else {
@@ -581,11 +584,30 @@ final class AppModel: ObservableObject {
         scheduleRebuild(after: 0)
     }
 
-    // Editing the setup checklist must never interrupt an active audio route.
-    func setApps(_ apps: [GroupApplication], for id: UUID) {
-        guard let index = groups.firstIndex(where: { $0.id == id }), groups[index].apps != apps else { return }
-        groups[index].apps = apps
-        persistSettings()
+    func liveConsumers(for deviceUID: String) -> [ResolvedConsumer] {
+        guard !deviceUID.isEmpty else { return [] }
+        return liveConsumersByUID[deviceUID] ?? []
+    }
+
+    func refreshLiveConsumers() {
+        #if SETTINGS_HOST_TESTS
+        guard started else { return }
+        #endif
+        let uids = Array(Set(groups.compactMap(\.virtualDeviceUID).filter { !$0.isEmpty }))
+        liveConsumerRefreshGeneration &+= 1
+        let generation = liveConsumerRefreshGeneration
+        guard !uids.isEmpty else {
+            liveConsumersByUID = [:]
+            return
+        }
+        Task.detached(priority: .utility) { [weak self] in
+            let raw = AudioProcesses.consumers(for: uids)
+            let resolved = ConsumerResolver.liveAppsByDeviceUID(from: raw)
+            await MainActor.run { [weak self] in
+                guard let self, self.liveConsumerRefreshGeneration == generation else { return }
+                self.liveConsumersByUID = resolved
+            }
+        }
     }
 
     func setVirtualDevice(for groupID: UUID, to uid: String?) {
@@ -597,6 +619,7 @@ final class AppModel: ObservableObject {
         groups[index].virtualDeviceUID = uid
         invalidateStaleRestore()
         persistSettings()
+        if isSettingsWindowVisible { refreshLiveConsumers() }
         guard groups[index].isEnabled else { return }
         scheduleRebuild(after: 0)
     }
@@ -741,6 +764,7 @@ final class AppModel: ObservableObject {
     func refreshDevicesManually() {
         refreshNativeDriver()
         _ = refreshDeviceLists(force: true)
+        refreshLiveConsumers()
         refreshPermissions(allowKeyboardRestart: true)
         scheduleRebuild(after: 0)
     }

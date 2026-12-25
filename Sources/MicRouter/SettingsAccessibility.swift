@@ -210,7 +210,7 @@ struct SettingsAccessibility {
     static func groupEditorHint(isOpen: Bool) -> String {
         isOpen
             ? "Close the group editor. Changes are saved immediately."
-            : "Open the group editor to adjust the shortcut, microphone and app checklist."
+            : "Open the group editor to adjust the shortcut, microphone and live app list."
     }
 
     static func routingActionHint(routingEnabled: Bool, pushToMute: Bool) -> String {
@@ -239,10 +239,12 @@ struct SettingsAccessibility {
             : "Remove a group before adding another (limit 8)."
     }
 
-    static func appPickerHint(hasSelection: Bool) -> String {
-        hasSelection
-            ? "Update the app reminders for this group. This checklist never restricts which apps can use the virtual microphone; any app using it can hear the group."
-            : "Choose the apps to list as reminders for this group. This checklist never restricts which apps can use the virtual microphone; any app using it can hear the group."
+    static func liveConsumersRefreshHint() -> String {
+        "Rescans which apps are currently using this virtual microphone. Detection is read-only and never restricts other apps."
+    }
+
+    static func copyMicNameHint(micName: String) -> String {
+        "Copies \(micName) to the clipboard so you can choose it in an app’s microphone settings."
     }
 
     static func removeGroupHint() -> String {
@@ -417,7 +419,7 @@ struct SettingsAccessibility {
     }
 
     /// The sheet has its own focus loop. During recording Clear is hidden
-    /// and the app picker, Remove and Done are disabled.
+    /// and consumer refresh, Remove and Done are disabled.
     static func groupCardFocusOrder(
         cardIndex: Int,
         editorOpen: Bool,
@@ -429,7 +431,7 @@ struct SettingsAccessibility {
             keys = ["name", "icon", "shortcut"]
             if hasShortcut && !isRecording { keys.append("clearShortcut") }
             keys += ["examples", "virtualMicrophone"]
-            if !isRecording { keys += ["apps", "remove", "done"] }
+            if !isRecording { keys += ["refreshConsumers", "remove", "done"] }
         }
         return keys.map { "groups.\(cardIndex).\($0)" }
     }

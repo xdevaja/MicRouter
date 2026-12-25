@@ -56,23 +56,21 @@ stays silent until the driver is ready or you explicitly select other devices.
 ### Share a group across apps
 
 Open **Settings → Groups**. Each row shows the group’s icon, name,
-virtual mic, shortcut keycap and a textual live, muted or disabled status.
-Use the switch to enable or disable the group. Click the row to open its editor,
-view the output meter or change the name, icon, shortcut, virtual mic or app
-checklist. Group changes save immediately. The app checklist has its own
-**Save** button. Click **Done** to close the group editor. Installed app artwork
-appears when available. The saved icon remains the fallback.
+virtual mic (with any live detected apps), shortcut keycap and a textual live,
+muted or disabled status. Use the switch to enable or disable the group. Click
+the row to open its editor, view the output meter or change the name, icon,
+shortcut or virtual mic. Group changes save immediately. Click **Done** to
+close the group editor. Installed app artwork appears when available. The saved
+icon remains the fallback.
 
-1. Click **Choose Apps…** and search by app name or bundle ID. Use
-   **Other App…** for apps outside the standard Applications folders.
-2. Check as many apps as you like. **Selected** filters the list.
-   **Running** means the app was open at the last refresh. MicRouter cannot
-   confirm which microphone it uses. Refresh to update the snapshot.
-3. Click **Save** to keep the checklist or **Cancel** to discard changes.
-   **Edit Apps…** lets you remove an app by unchecking it, even if it is
-   no longer installed. The checklist starts empty on upgrade.
-4. In each app’s own audio settings, choose the group’s virtual microphone.
-   Checking or unchecking an app never changes where audio goes.
+1. Assign a virtual microphone to the group in the editor.
+2. In each app’s own audio settings, choose the group’s virtual microphone.
+   Use **Copy Mic Name** in the **Using this mic now** card if helpful.
+3. Apps currently capturing from that virtual microphone appear automatically
+   under **Using this mic now**. Click the refresh button to rescan manually.
+   Helper processes are grouped under their parent app.
+4. Detection is best-effort and read-only. It never changes where audio goes or
+   restricts other apps using the same virtual mic.
 
 For example, select **MicRouter 1** in both Roblox and OBS, and
 **MicRouter 2** in Discord. In Push to Talk with default shortcuts, Left Option sends
@@ -219,7 +217,8 @@ Choose **Enable Push to Talk** if routing is off.
 ### Push to Mute (opt in)
 
 1. Give each enabled group a unique shortcut. Check that every listening
-   app should receive speech. The app checklist cannot restrict listeners.
+   app should receive speech. The **Using this mic now** list is read-only and
+   cannot restrict listeners.
 2. Select **Push to Mute**, release all keys, click **Go Live…** and review
    the groups. Confirm **Go Live** only when ready to transmit immediately.
    **Cancel** keeps every group silent.
@@ -246,14 +245,15 @@ next transmission.
 ### Customize
 
 - **Enable/disable a group**: switch on its row in Settings → Groups.
-- **Group editor**: Click a row to edit the name, icon, shortcut,
-  virtual mic and app checklist. Inline warnings appear only for conflicts
-  among enabled groups: duplicate active shortcuts stay silent, and enabled
-  groups need distinct, available virtual microphones. A disabled group with a
-  duplicate assignment never blocks an enabled route. Missing assignments stay
-  unselected or marked unavailable and are never replaced automatically. The
-  app checklist is informational only; it never changes where audio goes or
-  restricts other apps using the same virtual mic.
+- **Group editor**: Click a row to edit the name, icon, shortcut and
+  virtual mic, and to see **Using this mic now**. Inline warnings appear only
+  for conflicts among enabled groups: duplicate active shortcuts stay silent,
+  and enabled groups need distinct, available virtual microphones. A disabled
+  group with a duplicate assignment never blocks an enabled route. Missing
+  assignments stay unselected or marked unavailable and are never replaced
+  automatically. **Using this mic now** is best-effort read-only detection;
+  it never changes where audio goes or restricts other apps using the same
+  virtual mic.
 - **Add or remove groups** in Settings → Groups. To delete a group, open
   its editor, choose **Remove Group…** and confirm. You can delete the last
   group. With no enabled groups, MicRouter stops capture and shortcut
@@ -295,9 +295,9 @@ restore the default pair when the list is empty.
   can transmit or record what they receive.
 - Only in-memory audio buffers exist; no analytics/telemetry.
 - Preferences are stored locally under `com.microuter.app.settings.v1` in
-  UserDefaults. Group settings include names and bundle IDs of apps you
-  select. The picker reads installed and running app metadata locally.
-  It does not save the full catalog, paths, or running history.
+  UserDefaults. Any legacy app checklist entries saved by earlier versions are
+  preserved on disk. Live detection inspects public Core Audio process metadata
+  locally and does not store a history of apps using your microphone.
 - MicRouter does not modify other apps and does not capture
   system playback.
 - The physical microphone's volume setting is never changed.
