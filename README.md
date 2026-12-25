@@ -7,7 +7,7 @@
 <p align="center">Use keyboard shortcuts to route one microphone to different apps on your Mac.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/xdevaja/MicRouter/releases/download/v1.6.0/MicRouter-1.6.0-arm64.zip">Download MicRouter 1.6.0 for Apple silicon</a></strong> · macOS 15 or later
+  <strong><a href="https://github.com/xdevaja/MicRouter/releases/download/v1.6.1/MicRouter-1.6.1-arm64.zip">Download MicRouter 1.6.1 for Apple silicon</a></strong> · macOS 15 or later
 </p>
 
 <p align="center">
@@ -87,7 +87,7 @@ open build/MicRouter.app
 
 ## Menu bar and packaging
 
-MicRouter 1.6.0 uses a white split symbol on graphite. In the menu bar, the
+MicRouter 1.6.1 uses a white split symbol on graphite. In the menu bar, the
 left branch fills for MicRouter 1 and the right for MicRouter 2. Use **Settings → General → Preferences**
 to switch between the fixed-width symbol and optional group icons. The bundled
 MicRouterAudio driver remains at 1.0.0. No driver upgrade is needed for this app update.

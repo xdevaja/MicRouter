@@ -11,8 +11,8 @@ cd "$ROOT"
 CONFIGURATION="${CONFIGURATION:-release}"
 APP_DIR="$ROOT/build/MicRouter.app"
 BUNDLE_NAME="MicRouter_MicRouter.bundle"
-VERSION="${MICROUTER_VERSION:-1.6.0}"
-BUILD_NUMBER="${MICROUTER_BUILD:-9}"
+VERSION="${MICROUTER_VERSION:-1.6.1}"
+BUILD_NUMBER="${MICROUTER_BUILD:-10}"
 
 ./Scripts/build-driver.sh
 ./Scripts/build-icon.sh
