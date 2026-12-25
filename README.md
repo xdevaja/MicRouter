@@ -32,7 +32,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
-    <img src="docs/images/editor-light.png" alt="Roblox group editor with an output meter, shortcut recorder, virtual microphone picker and app checklist">
+    <img src="docs/images/editor-light.png" alt="Roblox group editor with an output meter, shortcut recorder, virtual microphone picker and live app detection">
   </picture>
 </p>
 <p align="center">Click a group to record a shortcut, choose a virtual microphone or check its output level.</p>
@@ -72,7 +72,7 @@ Existing setups keep their assignments. Choose **Use MicRouter Inputs…** to sw
 
 For optional **Push to Mute**, choose it in **Settings → General**. After confirming **Go Live**, all enabled groups hear you whenever no shortcut is held. Hold a shortcut to mute its group. **Mute All** stops transmission to every group. Push to Mute starts muted on each launch.
 
-In **Settings → Groups**, each shortcut controls one virtual microphone. Click a group and use **Choose Apps…** to save a local checklist. To share a group, select that microphone in each app. Any app listening to it receives the same audio.
+In **Settings → Groups**, each shortcut controls one virtual microphone. To share a group, select that microphone in each app. Apps currently using it appear automatically under **Using this mic now** in the group editor. Any app listening to it receives the same audio.
 
 Remove or disable every group to stop capture and shortcut monitoring. The empty list persists until you add a group or choose **Restore Default Groups**.
 

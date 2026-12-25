@@ -89,7 +89,7 @@ struct SettingsHost {
             }.joined(separator: " | ")
         }.joined(separator: "\n")
         try report.write(to: out.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-        for control in ["Edit Group", "AXTextField | Group name", "AXTextField | Group icon", "Record", "Clear", "Examples", "Choose Apps", "Remove Group", "Done"] {
+        for control in ["Edit Group", "AXTextField | Group name", "AXTextField | Group icon", "Record", "Clear", "Examples", "Using this mic now", "Copy Mic Name", "Refresh apps using this mic", "Remove Group", "Done"] {
             check(report.contains(control), name + ": missing " + control)
         }
         return report
