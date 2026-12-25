@@ -10,6 +10,43 @@
   <strong><a href="https://github.com/xdevaja/MicRouter/releases/download/v1.6.0/MicRouter-1.6.0-arm64.zip">Download MicRouter 1.6.0 for Apple silicon</a></strong> · macOS 15 or later
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/general-dark.png">
+    <img src="docs/images/general-light.png" alt="General settings with Test Microphone active and Left Option held to talk to Roblox">
+  </picture>
+</p>
+<p align="center">With the example devices shown, holding Left Option sends audio to the Roblox group.</p>
+
+<details>
+<summary>See Groups, the group editor and Setup</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/groups-dark.png">
+    <img src="docs/images/groups-light.png" alt="Groups list showing Roblox live on MicRouter 1 and Discord muted on MicRouter 2">
+  </picture>
+</p>
+<p align="center">Check each group’s microphone and shortcut, or use the switch to disable a group.</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+    <img src="docs/images/editor-light.png" alt="Roblox group editor with an output meter, shortcut recorder, virtual microphone picker and app checklist">
+  </picture>
+</p>
+<p align="center">Click a group to record a shortcut, choose a virtual microphone or check its output level.</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-dark.png">
+    <img src="docs/images/setup-light.png" alt="Setup showing granted Microphone and Input Monitoring permissions and an installed MicRouter Audio driver">
+  </picture>
+</p>
+<p align="center">Check permissions and verify that MicRouter Audio is installed.</p>
+
+</details>
+
 ## Install and open
 
 Unzip the download, move **MicRouter.app** to **Applications**, then double-click it. Look for the split microphone symbol in the menu bar.
